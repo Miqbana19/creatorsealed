@@ -1,0 +1,1 @@
+{"name":"creatorsealed","version":"1.0.0","type":"module","description":"CreatorSealed - private creator tips/payouts on BNB Chain via Hinkal flow (demo, no real funds)","scripts":{"start":"node app/server.mjs","test":"node test-app.mjs"}}

@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CreatorSealed — Private Creator Payouts on BNB Chain</title>
+<style>body{font-family:system-ui;background:#0b1220;color:#e8eef7;margin:0;padding:32px}main{max-width:760px;margin:auto}h1{font-size:44px}.card{background:#14213a;border-radius:16px;padding:20px;margin:16px 0}input,button{padding:12px;border-radius:10px;border:0;margin:4px}button{background:#f0b90b;font-weight:700;cursor:pointer;color:#0b1220}code{word-break:break-all}table{width:100%}td,th{padding:8px;text-align:left}</style></head>
+<body><main><h1>CreatorSealed</h1><p>Private tips and payouts for creators on BNB Chain, powered by the Hinkal privacy flow. Fans tip a creator's private address: sender, recipient link, and amount stay hidden. The creator proves income to an accountant with a scoped, read-only viewing code — it can view, it cannot spend.</p>
+<div class="card"><h2 id="handle"></h2><p>Private address: <code id="addr"></code></p><p id="stat"></p><p id="commits"></p></div>
+<div class="card"><h2>Tip privately (demo)</h2><input id="amt" type="number" placeholder="Amount (test units)"><button onclick="tip()">Tip sealed</button><p id="out"></p></div>
+<div class="card"><h2>Accountant viewing code</h2><button onclick="mkcode()">Create viewing code</button><p id="code"></p>
+<input id="vcode" placeholder="Viewing code"><button onclick="view()">View total</button><p id="vout"></p></div>
+<div class="card"><h2>Who sees what</h2><table><tr><th></th><th>Public</th><th>Fan</th><th>Creator</th><th>Accountant (viewing code)</th></tr>
+<tr><td>Tip amount</td><td>Hidden</td><td>Own only</td><td>Own balance</td><td>Total only</td></tr>
+<tr><td>Sender</td><td>Hidden</td><td>—</td><td>Hidden</td><td>Hidden</td></tr>
+<tr><td>Commitments</td><td>Visible</td><td>Own</td><td>Visible</td><td>Visible + verified</td></tr>
+<tr><td>Can spend</td><td>No</td><td>No</td><td>Yes (own keys)</td><td><b>No — read-only</b></td></tr></table>
+<p><b>DEMO — no real funds, no mainnet transfer.</b> This demo models the Hinkal flow with salted SHA-256 commitments and one-time viewing codes. Production path: <code>@hinkal/common</code> SDK on BNB Chain (56) — shield into a private balance, private→private transfer via relayer, scoped viewing/nullifying key for the accountant. Real private transfers need mainnet funds and relayer fees, so they are not run here.</p></div></main>
+<script>async function load(){const r=await(await fetch('/api/creator')).json();handle.textContent=r.handle;addr.textContent=r.privateAddress;stat.textContent='Chain: '+r.chain+' · Sealed tips: '+r.tipCount;commits.innerHTML=r.commitments.map(c=>'<code>'+c.commitment.slice(0,24)+'…</code>').join('<br>')}
+async function tip(){const r=await(await fetch('/api/tip',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({amount:+amt.value})})).json();out.innerHTML='Commitment: <code>'+r.commitment+'</code><br>'+r.note;load()}
+async function mkcode(){const r=await(await fetch('/api/viewing-code',{method:'POST',headers:{'content-type':'application/json'},body:'{}'})).json();code.innerHTML='Viewing code (10 min, one-time, read-only): <code>'+r.viewingCode+'</code>'}
+async function view(){const r=await(await fetch('/api/view',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:vcode.value})})).json();vout.textContent=r.error?('Rejected: '+r.error):('Total tips: '+r.totalTips+' · Tips: '+r.tipCount+' · Commitments verified: '+r.verified+' · Can spend: '+r.canSpend)}
+load()</script></body></html>
